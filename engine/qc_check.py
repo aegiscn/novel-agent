@@ -1191,16 +1191,30 @@ SOFT_ONLY_SAMPLES = frozenset(
 )
 
 
+def _use_template_book_config():
+    """无自建书目时，用 _template 的 book_config 跑样本 qc。"""
+    global BOOK_SLUG, TEXT_DIR, CORE_DIR, CFG
+    BOOK_SLUG = None
+    base = os.path.join(BOOKS_DIR, "_template")
+    CORE_DIR = os.path.join(base, "00_核心设定")
+    TEXT_DIR = os.path.join(base, "02_正文")
+    CFG = load_book_config()
+    _bind_cfg_globals()
+
+
 def regress():
     """--regress：硬伤负向样本拦截 + 正向基准/全卷不误伤（宽容模式下软门禁样本跳过）"""
     book_arg = _argv_book()
     try:
         if book_arg or list_book_slugs():
             set_book(book_arg)
+        else:
+            _use_template_book_config()
     except FileNotFoundError as ex:
         if book_arg:
             print(ex)
             sys.exit(1)
+        _use_template_book_config()
     tests_dir = os.path.join(ROOT, "tests")
     samples_dir = os.path.join(tests_dir, "samples")
     golden_dir = os.path.join(tests_dir, "golden")
