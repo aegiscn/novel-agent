@@ -65,7 +65,7 @@ PYTHONUTF8=1 python3 engine/ag_evolution.py pain-scan --book "<你的书目>"
 - [ ] skills/character_archetypes.yaml
 - [ ] tests/samples/
 ## regress
-python3 engine/qc_check.py --book 01_重生2006算力帝国 --regress
+python3 engine/qc_check.py --book <你的书目> --regress
 （或说明仅改了与本书无关的通用样本）
 ```
 
@@ -76,7 +76,7 @@ python3 engine/qc_check.py --book 01_重生2006算力帝国 --regress
 1. **只合并模式**，不合并他人全书 `books/`（除非对方明确开源该书）。
 2. 动 `qc_check.py` → 必须 **regress 全绿** 或说明跳过项。
 3. 动 `skills/` → 与 `prewrite_gate`（`ag_evolution.yaml`）不冲突：人味仍优先规划，qc 兜底。
-4. 本书 `01_重生2006算力帝国` 的 `AG进化台账.md` 可作**参考案例**；他人台账不必并入主仓。
+4. 各书 `AG进化台账.md` 留在本地；PR 只提交提炼后的规则改动，不提交整本台账。
 
 ## 版本与冲突
 
@@ -95,4 +95,4 @@ python3 engine/qc_check.py --book 01_重生2006算力帝国 --regress
 
 - 入口：[AGENTS.md](AGENTS.md)（单章流水线 + 进化表）
 - 配置：[skills/ag_evolution.yaml](skills/ag_evolution.yaml)（`distill_layers` 建议落点）
-- 示例台账：`books/01_重生2006算力帝国/00_核心设定/AG进化台账.md`（固化案例，非强制同步）
+- 台账格式见 `books/_template/00_核心设定/AG进化台账.md`

@@ -60,7 +60,16 @@ def _load_evolution_cfg():
 
 def resolve_book_slug(slug):
     if not slug:
-        return "01_重生2006算力帝国"
+        slugs = [
+            n
+            for n in sorted(os.listdir(BOOKS))
+            if not n.startswith("_") and os.path.isdir(os.path.join(BOOKS, n))
+        ]
+        if not slugs:
+            raise FileNotFoundError("books/ 下无书目")
+        if len(slugs) == 1:
+            return slugs[0]
+        raise FileNotFoundError("请用 --book 指定：" + "、".join(slugs))
     direct = os.path.join(BOOKS, slug)
     if os.path.isdir(direct):
         return os.path.basename(direct)

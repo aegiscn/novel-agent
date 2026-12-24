@@ -7,13 +7,29 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOKS = os.path.join(ROOT, 'books')
 QC = os.path.join(ROOT, 'engine', 'qc_check.py')
 TEMPLATE = os.path.join(BOOKS, '_template')
-DEFAULT_BOOK = '01_重生2006算力帝国'
-_ACTIVE = {'slug': DEFAULT_BOOK}
+_ACTIVE = {'slug': None}
+
+
+def _list_book_slugs():
+    if not os.path.isdir(BOOKS):
+        return []
+    return [
+        n
+        for n in sorted(os.listdir(BOOKS))
+        if not n.startswith('_') and os.path.isdir(os.path.join(BOOKS, n))
+    ]
 
 
 def _resolve_book_slug(slug):
     if not slug:
-        return _ACTIVE['slug']
+        if _ACTIVE.get('slug'):
+            return _ACTIVE['slug']
+        slugs = _list_book_slugs()
+        if not slugs:
+            raise FileNotFoundError('books/ 下无书目：请 init_new_book 或复制 _template')
+        if len(slugs) == 1:
+            return slugs[0]
+        raise FileNotFoundError('存在多本书，请指定 book_name：' + '、'.join(slugs))
     direct = os.path.join(BOOKS, slug)
     if os.path.isdir(direct):
         return os.path.basename(direct)
@@ -35,7 +51,10 @@ def _set_book(slug=None):
     _ACTIVE['BODY'] = os.path.join(base, '02_正文')
 
 
-_set_book(DEFAULT_BOOK)
+try:
+    _set_book(None)
+except FileNotFoundError:
+    pass
 
 def CORE():
     return _ACTIVE['CORE']

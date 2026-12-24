@@ -8,7 +8,7 @@ alwaysApply: true
 
 **唯一入口**：请先阅读并遵守根目录 [AGENTS.md](../AGENTS.md)。
 
-- 书架在 `books/`；默认书 `01_重生2006算力帝国`
+- 书架在 `books/`（跳过 `_template`）；多书时指定 `book_name`
 - Skills：`skills/book-architect`、`chapter-writer`、`chapter-reviewer`
 - 禁 `editor` 工具；UTF-8 + LF；终端 Python 读写
 - 质检：`engine/qc_check.py --book <书目>`

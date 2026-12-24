@@ -1,6 +1,6 @@
 # tests/ 回归测试集
 
-> 用途：`PYTHONUTF8=1 python3 engine/qc_check.py --book 01_重生2006算力帝国 --regress` 跑全量回归。
+> 用途：`PYTHONUTF8=1 python3 engine/qc_check.py --regress` 跑全量回归。
 > 每改一条 qc_check 规则后，必须跑一次：负向样本全拦 + 正向不误伤 + 全卷不误伤。
 
 ## samples/（负向违规样本库）

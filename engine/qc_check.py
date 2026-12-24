@@ -70,15 +70,29 @@ from chapter_meta import format_qc_console_suffix, parse_chapter_file, stamp_cha
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOKS_DIR = os.path.join(ROOT, "books")
-DEFAULT_BOOK = "01_重生2006算力帝国"
 BOOK_SLUG = None
-TEXT_DIR = os.path.join(ROOT, "books", DEFAULT_BOOK, "02_正文")
-CORE_DIR = os.path.join(ROOT, "books", DEFAULT_BOOK, "00_核心设定")
+TEXT_DIR = ""
+CORE_DIR = ""
+
+
+def list_book_slugs():
+    if not os.path.isdir(BOOKS_DIR):
+        return []
+    return [
+        n
+        for n in sorted(os.listdir(BOOKS_DIR))
+        if not n.startswith("_") and os.path.isdir(os.path.join(BOOKS_DIR, n))
+    ]
 
 
 def resolve_book_slug(slug):
     if not slug:
-        return DEFAULT_BOOK
+        slugs = list_book_slugs()
+        if not slugs:
+            raise FileNotFoundError("books/ 下无书目：请复制 books/_template 或 init_new_book")
+        if len(slugs) == 1:
+            return slugs[0]
+        raise FileNotFoundError("存在多本书，请用 --book 指定其一：" + "、".join(slugs))
     direct = os.path.join(BOOKS_DIR, slug)
     if os.path.isdir(direct):
         return os.path.basename(direct)
@@ -290,7 +304,10 @@ def _bind_cfg_globals():
     ]
 
 CFG = None
-set_book(DEFAULT_BOOK)
+try:
+    set_book(None)
+except FileNotFoundError:
+    pass  # 仅 engine 仓、尚未开书时允许导入；运行 qc 须 --book 或先建书目
 
 CN_CHAR = re.compile(r"[\u4e00-\u9fff]")
 PARA_SPLIT = re.compile(r"\n\s*\n")
@@ -1175,8 +1192,15 @@ SOFT_ONLY_SAMPLES = frozenset(
 
 
 def regress():
-    set_book(_argv_book())
     """--regress：硬伤负向样本拦截 + 正向基准/全卷不误伤（宽容模式下软门禁样本跳过）"""
+    book_arg = _argv_book()
+    try:
+        if book_arg or list_book_slugs():
+            set_book(book_arg)
+    except FileNotFoundError as ex:
+        if book_arg:
+            print(ex)
+            sys.exit(1)
     tests_dir = os.path.join(ROOT, "tests")
     samples_dir = os.path.join(tests_dir, "samples")
     golden_dir = os.path.join(tests_dir, "golden")
@@ -1225,8 +1249,11 @@ def regress():
     print("【回归·全卷正文】应全部 PASS 不误伤")
     print("=" * 56)
     vol_total = vol_pass = 0
-    print(f"书目：{BOOK_SLUG}  正文目录：{TEXT_DIR}")
-    for fn in sorted(os.listdir(TEXT_DIR)):
+    if not BOOK_SLUG or not os.path.isdir(TEXT_DIR):
+        print("  （跳过：无 --book 且 books/ 下无自建书目；引擎仓仅 _template 时正常）")
+    else:
+        print(f"书目：{BOOK_SLUG}  正文目录：{TEXT_DIR}")
+    for fn in ([] if not os.path.isdir(TEXT_DIR) else sorted(os.listdir(TEXT_DIR))):
         mch = re.match(r"第(\d+)章", fn)
         if not mch:
             continue
@@ -1244,8 +1271,10 @@ def regress():
 
     print()
     print("=" * 56)
-    ok = (neg_pass == neg_total) and (pos_pass == pos_total) and (vol_pass == vol_total)
-    print(f"回归汇总：负向 {neg_pass}/{neg_total} 拦截 | 正向 {pos_pass}/{pos_total} 不误伤 | 全卷 {vol_pass}/{vol_total} 不误伤")
+    vol_ok = (vol_total == 0 and vol_pass == 0) or (vol_pass == vol_total)
+    ok = (neg_pass == neg_total) and (pos_pass == pos_total) and vol_ok
+    vol_label = "跳过" if vol_total == 0 else f"{vol_pass}/{vol_total}"
+    print(f"回归汇总：负向 {neg_pass}/{neg_total} 拦截 | 正向 {pos_pass}/{pos_total} 不误伤 | 全卷 {vol_label} 不误伤")
     print("✅ 回归全部通过" if ok else "❌ 回归存在失败项")
     sys.exit(0 if ok else 1)
 
@@ -1306,14 +1335,14 @@ def _argv_variant():
 
 
 def main():
+    if "--regress" in sys.argv:
+        regress()
+        return
     book_arg = _argv_book()
     variant_arg = _argv_variant()
     set_book(book_arg, variant=variant_arg)
     do_fix = "--fix" in sys.argv
     relax = "--relax" in sys.argv
-    if "--regress" in sys.argv:
-        regress()
-        return
     skip = {"--book", "--variant"}
     if book_arg:
         skip.add(book_arg)

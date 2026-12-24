@@ -1,22 +1,21 @@
-# 发布到 GitHub（仅本引擎仓）
+# 维护：推送到 GitHub
 
-本地目录：`/media/zhiyong/DA/novel-agent`（与 `xiaoshuo` 连载项目**分离**，未包含 `books/01_*` 正文）。
+本文件面向**仓库维护者**。普通使用者只需 `git clone` 本仓，在本地 `books/<你的书名>/` 写书即可，**不必**另建第二套目录。
 
-## 一次性：登录 GitHub CLI
-
-```bash
-gh auth login -h github.com
-```
-
-## 创建远程并推送
+## 推送更新
 
 ```bash
-cd /media/zhiyong/DA/novel-agent
-gh repo create novel-agent --public --source=. --remote=origin --push
+cd /path/to/novel-agent   # 你的 clone 根目录
+git add -A && git status
+git commit -m "描述本次引擎改动"
+git push origin main
 ```
 
-仓库名可改，例如 `novel-agent-engine`。若要私有：把 `--public` 换成 `--private`。
+首次需 `gh auth login` 或配置 HTTPS/SSH 凭据。
 
-## 之后从 `xiaoshuo` 同步引擎改动
+## 勿提交
 
-在 `xiaoshuo` 里改完 `engine/`、`skills/` 等后，再跑一次父目录的同步脚本（见 `xiaoshuo/ENGINE_EXPORT.md`）或手动 rsync 后 `git commit && git push`。
+- `books/` 下自建书目正文与设定（`.gitignore` 仅放行 `_template`）
+- 未脱敏样章、平台账号、私密台账
+
+协作规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
