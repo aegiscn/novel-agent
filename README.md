@@ -2,6 +2,8 @@
 
 网文创作 Agent 引擎（`engine/` + `skills/` + `tests/`）。**不含任何连载书目正文**。
 
+**仓库**：https://github.com/aegiscn/novel-agent
+
 - 入口：[AGENTS.md](AGENTS.md)
 - 协作回灌：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 开新书：MCP `init_new_book` 或 `skills/book-architect`，从 [`books/_template/`](books/_template/) 克隆
