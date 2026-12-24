@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "novel": {
+      "command": "python3",
+      "args": ["engine/novel_mcp_server.py"],
+      "env": { "PYTHONUTF8": "1" },
+      "disabled": false
+    }
+  }
+}

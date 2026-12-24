@@ -1,0 +1,8 @@
+# 技能权威目录为 skills/（勿用 Unix 软链接复制到 .agents/.cline，避免 Windows 克隆失败）
+* text=auto eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.txt text eol=lf

@@ -1,0 +1,21 @@
+# 对齐根目录 AGENTS.md（Novel-Agent 统一入口）
+
+> 细则：AGENTS.md · skills/ · GEMINI.md 红线
+
+# .clinerules — 网文生产全自动流水线（强制状态机）
+
+## 正文字数与拆章
+- 写前 **硬规划卡 ≤250 字**（AGENTS.md 第2步五项）→ 正文 **3200 起步上不封顶**；硬伤 <2200 FAIL；
+- 3200~5000 单章；5001~7500 拆 2 章；>7500 拆 3 章（每章 ≥2500）；**单场景内**同道具 ≤2 次。
+
+## 流水线
+1. **prepare_chapter**：置顶高压线+词表+硬规划卡+阶梯拆章（权威：根目录 `skills/`）；
+2. **写正文** → `python engine/qc_check.py --book <书目>`（仅硬伤 FAIL）；
+3. **硬伤熔断**：最多修 **1** 次；第 2 次仍 FAIL → 日志警告后强制放行下一章；
+4. **commit_chapter_state**；拆 2~3 章 → **commit_split_chapter_run** 或 **commit_split_chapter_pair**，禁止跳号/漏账。
+
+## 护栏
+- 红线判定以 GEMINI.md 红线区为唯一权威源（F01~F35，含 F33 微短剧/F34 元词泄露/F35 底牌隔离），词表/阈值以 book_config.yaml 为唯一数据源（qc_check.py 零硬编码）；
+- 每章必留痕（连载挂机日志追加 MCP 结算行）；
+- 涉敏公司名一律代称；生活名词按词库分桶轮换，同义词防刷词；
+- 改 qc_check.py 后必须跑 --regress 证明回归等价（负向 26/26 + golden 1/1 + 全卷 10/10）方可继续。

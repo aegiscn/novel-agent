@@ -1,0 +1,47 @@
+# Novel-Agent 进化闭环配置（反向蒸馏 / 黄金晋升 / 痛点聚类）
+version: 1
+
+# 人工改稿反向蒸馏：建议落点（Agent 只提案，默认不自动改 qc/skills，需人审）
+distill_layers:
+  - id: qc_blacklist
+    target: books/<书>/00_核心设定/book_config.yaml
+    keys: [f05, f14, f33, f34, f07]
+  - id: archetype_taboos
+    target: skills/character_archetypes.yaml
+  - id: writer_skill
+    target: skills/chapter-writer/SKILL.md
+  - id: gemini_redline
+    target: GEMINI.md
+
+# 黄金样本自动晋升门槛（tests/golden/ + promotion_registry.json）
+# 写前八栏规划卡为正文门禁；QC 不替代规划（见 skills/prewrite_plan_card.md）
+prewrite_gate:
+  required_fields: 9  # ⓪人物关系 + 八栏
+  relationship_map: books/<书>/00_核心设定/人物关系简图.md
+  skill: skills/prewrite_plan_card.md
+  doctrine: 先理顺关系称呼再写戏；人味在规划阶段解决，QC仅兜底硬伤
+
+golden_promote:
+  min_words: 2500
+  max_fail: 0
+  max_warn: 10
+  require_explicit_flag: true   # commit 或 CLI 须 --promote / promote_golden:true
+
+# 多人协作：共享引擎、单书私有、回灌见仓库根 CONTRIBUTING.md
+collaboration:
+  upstream_paths: [engine/, skills/, tests/, AGENTS.md, GEMINI.md, CONTRIBUTING.md]
+  private_default: [books/]
+  public_template: [books/_template/]
+  contribute: "distill 提案 → PR 改 upstream_paths；禁止上传未脱敏正文"
+
+# 写完 N 章提醒协作者「主动回传」（生成 AG回传提醒.md，不自动上传）
+contribute_nudge:
+  every_n_chapters: 5
+  packet_basename: AG回传提醒.md
+  dismiss_chapters: 5          # dismiss 后跳过下一里程碑前的提示
+
+# 痛点聚类：日志关键词 + QC WARN 码权重
+pain_scan:
+  log_keywords: [模式性, FAIL, 人工, 改稿, 蒸馏, 熔断, 误伤, 流水账, 声线, 拆章, 多动症, 打卡]
+  warn_top_k: 12
+  min_chapter_warn_rate: 0.35   # 章内 WARN 条目占比偏高时标记

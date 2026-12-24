@@ -1,0 +1,53 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "全书质检 001-017",
+      "type": "shell",
+      "command": "PYTHONUTF8=1 python3 engine/qc_check.py --book 01_重生2006算力帝国 001 017",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "回归测试 regress",
+      "type": "shell",
+      "command": "PYTHONUTF8=1 python3 engine/qc_check.py --book 01_重生2006算力帝国 --regress",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "跨章校验 cross",
+      "type": "shell",
+      "command": "PYTHONUTF8=1 python3 engine/qc_check.py --book 01_重生2006算力帝国 --cross 001 017",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "AG 回传提醒（打开说明并生成 AG回传提醒.md）",
+      "type": "shell",
+      "command": "PYTHONUTF8=1 python3 engine/ag_evolution.py contribute-nudge --book 01_重生2006算力帝国 --action packet",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "none",
+      "problemMatcher": []
+    },
+    {
+      "label": "AG 回传已处理（mark 消除提醒）",
+      "type": "shell",
+      "command": "PYTHONUTF8=1 python3 engine/ag_evolution.py contribute-nudge --book 01_重生2006算力帝国 --action mark",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "none",
+      "problemMatcher": []
+    },
+    {
+      "label": "导出发布纯文本",
+      "type": "shell",
+      "command": "PYTHONUTF8=1 python3 engine/publish_export.py --book 01_重生2006算力帝国",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

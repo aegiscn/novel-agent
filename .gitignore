@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.mp3
+*.tmp
+.pytest_cache/
+.venv/
+
+# 私有书目（协作者本地自建，勿 push 正文）
+books/*
+!books/_template/
+!books/_template/**
+!books/README.md
